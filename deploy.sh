@@ -1,44 +1,51 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
-info() { echo -e "\033[1;34m[INFO]\033[0m $1"; }
-success() { echo -e "\033[1;32m[SUCCESS]\033[0m $1"; }
+cd "$(dirname "$0")"
+output="$(mktemp -d)"
+trap 'rm -rf "$output"' EXIT
+hugo --minify --destination "$output"
 
-ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
-BUILD_DIR="$(mktemp -d)"
+# Pages serves the repository root. Only replace files from our last build.
+python3 - "$output" <<'PY'
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import sys
 
-cleanup() {
-  rm -rf "$BUILD_DIR"
-}
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
-trap cleanup EXIT
+build = Path(sys.argv[1])
+manifest = Path(".hugo-output.json")
+if manifest.is_symlink() or not manifest.is_file():
+    sys.exit("Missing or invalid .hugo-output.json. Restore it before rebuilding.")
+previous = json.loads(manifest.read_text())
+current = {str(f.relative_to(build)): digest(f)
+           for f in build.rglob("*") if f.is_file()}
+if "index.html" not in current:
+    sys.exit("Missing home page. Nothing was updated.")
 
-info "Building site into a temporary directory..."
-hugo --gc --minify --destination "$BUILD_DIR"
+# Validate all paths before writing anything, including stale pages.
+for name in previous.keys() | current.keys():
+    path = Path(name)
+    if path.is_absolute() or ".." in path.parts or name.startswith(".") or path.resolve() != path.absolute():
+        sys.exit(f"Unsafe output path: {name}")
+    if path.exists() and (not path.is_file() or digest(path) != previous.get(name)):
+        sys.exit(f"Refusing to overwrite an untracked or modified output: {name}")
 
-info "Syncing generated site to repository root..."
-rsync -a --delete \
-  --exclude '.git/' \
-  --exclude '.gitmodules' \
-  --exclude '.DS_Store' \
-  --exclude '.hugo_build.lock' \
-  --exclude 'archetypes/' \
-  --exclude 'content/' \
-  --exclude 'deploy.sh' \
-  --exclude 'hugo.toml' \
-  --exclude 'layouts/' \
-  --exclude 'public/' \
-  --exclude 'resources/' \
-  --exclude 'themes/' \
-  "$BUILD_DIR"/ "$ROOT_DIR"/
+for name, checksum in current.items():
+    path = Path(name)
+    if path.exists() and previous.get(name) == checksum:
+        continue
+    path.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(build / name, path)
+for name in previous.keys() - current.keys():
+    Path(name).unlink(missing_ok=True)
 
-info "Syncing generated site to public/..."
-mkdir -p "$ROOT_DIR/public"
-rsync -a --delete "$BUILD_DIR"/ "$ROOT_DIR/public"/
+if current != previous:
+    manifest.write_text(json.dumps(current, indent=2, sort_keys=True) + "\n")
+PY
 
-info "Adding changes to git..."
-git add .
-git commit -m "Deploy site $(date '+%Y-%m-%d %H:%M')" || echo "No changes to commit"
-git push origin main --force
-
-success "✅ Deploy completed!"
+echo "Pages output updated locally. Review git status before committing and pushing."

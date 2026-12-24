@@ -1,3 +1,0 @@
-User-agent: *
-Disallow:
-Sitemap: https://onurustunel.github.io/sitemap.xml

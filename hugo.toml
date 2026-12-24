@@ -21,7 +21,6 @@ lineNos = false
 style = "github"
 
 [params]
-env = "production"
 author = "Onur Ustunel"
 description = "Writing about the engineering thinking behind products, product ideas, systems, and software tradeoffs."
 keywords = ["Swift", "SwiftUI", "iOS", "Architecture", "Performance"]
@@ -40,9 +39,7 @@ DateFormat = "2 January 2006"
 homeRecentTitle = "Recent"
 
 [params.profileMode]
-title = "Onur Ustunel"
 subtitle = "Engineering Thinking Behind Products"
-avatarInitials = "OU"
 
 [params.assets]
 theme_color = "#f3f3f1"
