@@ -14,7 +14,11 @@
   </div>
   {{- with site.Params.socialIcons }}
     <div class="home-hero-social">
-      {{- partial "social_icons.html" (dict "align" "center") -}}
+      {{- range . }}
+        <a href="{{ .url }}" target="_blank" rel="noopener noreferrer me">
+          {{ .title | default .name }}
+        </a>
+      {{- end }}
     </div>
   {{- end }}
 </section>

@@ -91,9 +91,24 @@
   font-size: 18px;
 }
 
-.home-hero-social .social-icons {
+.home-hero-social {
+  display: flex;
   justify-content: center;
-  margin-top: 14px;
+  margin-top: 4px;
+}
+
+.home-hero-social a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.home-hero-social a:hover,
+.home-hero-social a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .recent-section {
