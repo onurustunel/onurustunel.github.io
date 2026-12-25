@@ -41,6 +41,10 @@ homeRecentTitle = "Recent"
 [params.profileMode]
 subtitle = "Engineering Thinking Behind Products"
 
+[[params.socialIcons]]
+name = "LinkedIn"
+url = "https://www.linkedin.com/in/onurustunel/"
+
 [params.assets]
 theme_color = "#f3f3f1"
 msapplication_TileColor = "#f3f3f1"
