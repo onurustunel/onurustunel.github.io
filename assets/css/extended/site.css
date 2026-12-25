@@ -27,7 +27,6 @@
 .logo a,
 #menu a,
 .home-hero-copy h1,
-.recent-entry-header h3,
 .post-title,
 .post-content h1,
 .post-content h2,
@@ -112,19 +111,17 @@
 }
 
 .recent-section {
-  padding: 28px 0 0;
+  max-width: 800px;
+  margin-inline: auto;
+  padding-top: 12px;
 }
 
 .recent-header h2 {
-  margin: 0 0 24px;
-  font-size: 44px;
-  letter-spacing: -0.04em;
-}
-
-.recent-list {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .recent-entry {
@@ -133,6 +130,13 @@
   grid-template-columns: 180px minmax(0, 1fr);
   gap: 22px;
   align-items: start;
+  margin-top: 24px;
+}
+
+.recent-entry + .recent-entry {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
 }
 
 .recent-thumb {
@@ -148,10 +152,6 @@
   object-fit: cover;
 }
 
-.recent-body {
-  padding-top: 6px;
-}
-
 .recent-body:first-child {
   grid-column: 1 / -1;
 }
@@ -159,17 +159,37 @@
 .recent-entry-header h3 {
   margin: 0 0 8px;
   font-size: 22px;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.recent-entry-header a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.recent-entry-header a:hover,
+.recent-entry-header a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .recent-entry-summary {
-  margin: 0 0 8px;
-  color: var(--secondary);
-  font-size: 15px;
+  max-width: 68ch;
+  margin-bottom: 12px;
+  color: var(--content);
+  font-size: 16px;
   line-height: 1.65;
 }
 
-.recent-entry-footer,
+.recent-entry-footer {
+  color: var(--secondary);
+  font-size: 14px;
+}
+
 .entry-footer,
 .post-meta {
   color: var(--secondary);
@@ -243,13 +263,13 @@
     padding-top: 34px;
   }
 
-  .recent-header h2 {
-    font-size: 34px;
-  }
-
   .recent-entry {
     grid-template-columns: 1fr;
     gap: 14px;
+  }
+
+  .recent-entry-header h3 {
+    font-size: 20px;
   }
 
   .recent-thumb {

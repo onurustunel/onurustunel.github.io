@@ -36,7 +36,7 @@ ShowRssButtonInSectionTermList = false
 ShowToc = false
 mainSections = ["posts"]
 DateFormat = "2 January 2006"
-homeRecentTitle = "Recent"
+homeRecentTitle = "Recent posts"
 
 [params.profileMode]
 subtitle = "Engineering Thinking Behind Products"

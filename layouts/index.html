@@ -26,7 +26,7 @@
 {{- if gt (len $paginator.Pages) 0 }}
 <section class="recent-section">
   <header class="recent-header">
-    <h2>{{ site.Params.homeRecentTitle | default "Recent" }}</h2>
+    <h2>{{ site.Params.homeRecentTitle | default "Recent posts" }}</h2>
   </header>
 
   <div class="recent-list">
@@ -44,7 +44,7 @@
         {{- end }}
         <div class="recent-body">
           <header class="recent-entry-header">
-            <h3>{{ $page.Title }}</h3>
+            <h3><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></h3>
           </header>
           {{- if (ne ($page.Param "hideSummary") true) }}
             <div class="recent-entry-summary">
@@ -52,10 +52,14 @@
             </div>
           {{- end }}
           <footer class="recent-entry-footer">
-            {{- partial "post_meta.html" $page -}}
+            {{- if not $page.Date.IsZero }}
+              <time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date | time.Format "Jan 2, 2006" }}</time>
+            {{- end }}
+            {{- if $page.Param "ShowReadingTime" }}
+              {{- if not $page.Date.IsZero }} · {{ end }}{{ $page.ReadingTime }} min read
+            {{- end }}
           </footer>
         </div>
-        <a class="entry-link" aria-label="post link to {{ $page.Title | plainify }}" href="{{ $page.Permalink }}"></a>
       </article>
     {{- end }}
   </div>
